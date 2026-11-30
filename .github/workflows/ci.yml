@@ -71,3 +71,10 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      - name: Notify IndexNow search engines
+        continue-on-error: true
+        run: |
+          curl -fsS -X POST https://api.indexnow.org/indexnow \
+            -H 'Content-Type: application/json; charset=utf-8' \
+            -d '{"host":"decrashcourse.com","key":"877cffc2acbb674982a56fa116b1e3fd","keyLocation":"https://decrashcourse.com/877cffc2acbb674982a56fa116b1e3fd.txt","urlList":["https://decrashcourse.com/","https://decrashcourse.com/summary/","https://decrashcourse.com/about/"]}'
