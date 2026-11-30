@@ -9,3 +9,10 @@ paths = [
   '''(^|/)node_modules/''',
   '''(^|/)\.git/''',
 ]
+
+[[allowlists]]
+description = "IndexNow ownership key, published by design at the site root"
+regexTarget = "match"
+regexes = [
+  '''877cffc2acbb674982a56fa116b1e3fd''',
+]
