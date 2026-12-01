@@ -44,7 +44,7 @@ export function renderHome(): HTMLElement {
   }));
 
   const whatsNew = el("p", { className: "home-whats-new" });
-  whatsNew.appendChild(el("strong", { text: "What's new: " }));
+  whatsNew.appendChild(el("strong", { text: "What's new (updated November 30, 2026): " }));
   whatsNew.appendChild(document.createTextNode("a "));
   whatsNew.appendChild(el("a", { text: "one-page summary", attrs: { href: routeToPath({ name: "summary" }) } }));
   whatsNew.appendChild(document.createTextNode(" of every topic set, and an "));
