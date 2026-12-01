@@ -43,15 +43,6 @@ export function renderHome(): HTMLElement {
     text: "A short, focused path through data engineering concepts for interviews and day-to-day work, from Spark and Delta Lake to modeling, orchestration, data quality, and AI pipelines. Each concept covers the theory first, then supplements with examples and self-tests.",
   }));
 
-  const whatsNew = el("p", { className: "home-whats-new" });
-  whatsNew.appendChild(el("strong", { text: "What's new (updated November 30, 2026): " }));
-  whatsNew.appendChild(document.createTextNode("a "));
-  whatsNew.appendChild(el("a", { text: "one-page summary", attrs: { href: routeToPath({ name: "summary" }) } }));
-  whatsNew.appendChild(document.createTextNode(" of every topic set, and an "));
-  whatsNew.appendChild(el("a", { text: "About page", attrs: { href: routeToPath({ name: "about" }) } }));
-  whatsNew.appendChild(document.createTextNode(" covering the author and review status."));
-  root.appendChild(whatsNew);
-
   root.appendChild(el("div", { className: "section-divider" }));
 
   const overall = overallProgress(courses);
@@ -137,5 +128,15 @@ export function renderHome(): HTMLElement {
   }
 
   root.appendChild(grid);
+
+  const whatsNew = el("p", { className: "home-whats-new" });
+  whatsNew.appendChild(el("strong", { text: "What's new (updated November 30, 2026): " }));
+  whatsNew.appendChild(document.createTextNode("a "));
+  whatsNew.appendChild(el("a", { text: "one-page summary", attrs: { href: routeToPath({ name: "summary" }) } }));
+  whatsNew.appendChild(document.createTextNode(" of every topic set, and an "));
+  whatsNew.appendChild(el("a", { text: "About page", attrs: { href: routeToPath({ name: "about" }) } }));
+  whatsNew.appendChild(document.createTextNode(" covering the author and review status."));
+  root.appendChild(whatsNew);
+
   return root;
 }

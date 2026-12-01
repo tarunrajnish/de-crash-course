@@ -65,7 +65,9 @@ test("production excludes the cheatsheet route, search results, sitemap entry, a
 test("the homepage has 12 concept tiles and every lesson remains in exactly one concept", async () => {
   const { document } = parseHTML(await readFile("dist/index.html", "utf8"));
   assert.equal(document.querySelectorAll("a.tile").length, 12);
-  assert.match(document.querySelector(".home-whats-new")?.textContent ?? "", /updated November 30, 2026/);
+  const whatsNew = document.querySelector(".home-whats-new");
+  assert.match(whatsNew?.textContent ?? "", /updated November 30, 2026/);
+  assert.ok(document.querySelector(".tile-grid")?.compareDocumentPosition(whatsNew) & 4);
   const topicIds = courses.flatMap(course => course.topics.map(topic => topic.id));
   const topicFiles = (await readdir("src/content/topics")).filter(file => file.endsWith(".ts"));
   assert.deepEqual(topicIds.sort(), topicFiles.map(file => file.slice(0, -3)).sort());
