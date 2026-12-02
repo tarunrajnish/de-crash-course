@@ -39,6 +39,7 @@ export function breadcrumb(crumbs: Crumb[]): HTMLElement {
           itemprop: "item",
           itemscope: "",
           itemtype: "https://schema.org/WebPage",
+          itemid: new URL(routeToPath(crumb.route), import.meta.env.VITE_SITE_URL).href,
         },
       }, [
         el("span", { text: crumb.label, attrs: { itemprop: "name" } }),

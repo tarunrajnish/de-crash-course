@@ -154,6 +154,9 @@ test("every page ships full HTML, unique metadata, and working internal links wi
       const positions = [...crumbs.querySelectorAll('[itemtype="https://schema.org/ListItem"] [itemprop="position"]')]
         .map(position => position.getAttribute("content"));
       assert.deepEqual(positions, positions.map((_, index) => String(index + 1)), pathname);
+      for (const item of crumbs.querySelectorAll('[itemtype="https://schema.org/ListItem"] [itemprop="item"]')) {
+        assert.equal(item.getAttribute("itemid"), new URL(item.getAttribute("href"), metadata.canonical).href, pathname);
+      }
     }
 
     if (route.name === "home") {
