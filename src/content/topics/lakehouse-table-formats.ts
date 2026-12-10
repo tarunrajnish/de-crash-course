@@ -31,7 +31,7 @@ export const lakehouseTableFormats: Topic = {
       heading: "Hudi: built for upserts and CDC",
       paragraphs: [
         "Apache Hudi was built around the assumption that most tables aren't append-only; they're continuously updated from upstream OLTP systems via change data capture. It offers two table types: Copy-on-Write, which rewrites affected Parquet files on every update, and Merge-on-Read, which writes updates to a separate log and merges them with base files at read time.",
-        "Merge-on-Read trades slightly slower reads for much faster, lower-amplification writes, which is the right trade-off for high-frequency upsert workloads (streaming CDC ingestion) where Delta's or Iceberg's copy-on-write merge would rewrite far more data per update.",
+        "Merge-on-Read trades slightly slower reads for much cheaper writes, which suits high-frequency upsert workloads such as streaming CDC ingestion. Hudi was built around it, and the other formats now offer it too: Iceberg v2 records deletes in delete files, and Iceberg v3 and Delta Lake (with delta.enableDeletionVectors) use deletion vectors. A deletion vector marks rows as removed without rewriting the Parquet file, and a later compaction applies the deletes physically. Enabling deletion vectors on a Delta table upgrades its protocol, so confirm every reader supports it first.",
       ],
       table: {
         caption: "Delta Lake vs Iceberg vs Hudi",
@@ -50,7 +50,7 @@ export const lakehouseTableFormats: Topic = {
         "The practical decision in 2026 is usually driven less by the format itself and more by which engines and catalogs the organization already standardizes on, since all three now support the same core transactional guarantees.",
       ],
       warning:
-        "Choosing Copy-on-Write Hudi (or Delta/Iceberg's default merge behavior) for a table that receives thousands of small upserts per minute can make write amplification the dominant cost, since each update potentially rewrites entire Parquet files just to change a handful of rows.",
+        "Running a table in copy-on-write mode (Hudi Copy-on-Write, or Delta and Iceberg without deletion vectors or delete files) when it receives thousands of small upserts per minute can make write amplification the dominant cost, since each update potentially rewrites entire Parquet files just to change a handful of rows.",
     },
   ],
   videos: [
@@ -82,6 +82,11 @@ export const lakehouseTableFormats: Topic = {
       question: "Why does Hudi offer both Copy-on-Write and Merge-on-Read table types?",
       answer:
         "Copy-on-Write rewrites affected files on every update, which keeps reads simple and fast but is expensive for high-frequency updates. Merge-on-Read defers merging to read time, trading some read cost for much cheaper, lower-amplification writes, suiting CDC-heavy ingestion.",
+    },
+    {
+      question: "What does a deletion vector do, and what is the compatibility cost of enabling it on a Delta table?",
+      answer:
+        "It marks rows as removed without rewriting the Parquet file that contains them, and a later compaction applies the deletes physically. Enabling it upgrades the table protocol, so clients that do not support deletion vectors can no longer read the table.",
     },
     {
       question: "Which of the three table formats was designed from the start to be catalog- and engine-agnostic?",
