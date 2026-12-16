@@ -248,11 +248,14 @@ test("concept completion updates the page immediately, persists on return, and r
     const page = renderTopicList(course.id);
     const button = page.querySelector(".progress-complete");
     const meter = page.querySelector("progress");
+    const fill = page.querySelector(".course-progress-fill");
+    const initialFill = `${(1 / course.topics.length) * 100}%`;
     const estimate = page.querySelector(".reading-time-estimate");
     const initialTime = estimate.textContent;
     assert.equal(button.hidden, false);
     assert.equal(button.disabled, false);
     assert.equal(button.textContent, "Mark as completed");
+    assert.equal(fill.getAttribute("width"), initialFill);
     assert.equal(button.closest("a"), null, "Completion must not be nested in a navigation link");
     assert.equal(page.querySelector(".progress-meter .progress-reset"), null);
     const resetButton = page.querySelector(".topic-card-reset");
@@ -267,6 +270,7 @@ test("concept completion updates the page immediately, persists on return, and r
     assert.equal(button.disabled, false);
     assert.equal(button.textContent, "Mark as completed");
     assert.equal(meter.getAttribute("value"), "1");
+    assert.equal(fill.getAttribute("width"), initialFill);
     assert.equal(estimate.textContent, initialTime);
     assert.equal(courseProgress(course).visited, 1);
     assert.equal(page.querySelectorAll(".topic-card-visited").length, 1);
@@ -277,6 +281,7 @@ test("concept completion updates the page immediately, persists on return, and r
     assert.equal(button.textContent, "Completed");
     assert.equal(button.disabled, true);
     assert.equal(meter.getAttribute("value"), String(course.topics.length));
+    assert.equal(fill.getAttribute("width"), "100%");
     assert.equal(page.querySelector(".progress-meter-label").textContent, `${course.topics.length} / ${course.topics.length} read`);
     assert.equal(estimate.textContent, readingTimeLabel(0, courseProgress(course).totalMinutes));
     assert.equal(page.querySelectorAll(".topic-card-visited").length, course.topics.length);
@@ -305,6 +310,7 @@ test("concept completion updates the page immediately, persists on return, and r
     assert.equal(button.disabled, false);
     assert.equal(button.textContent, "Mark as completed");
     assert.equal(meter.getAttribute("value"), String(course.topics.length - 1));
+    assert.equal(fill.getAttribute("width"), `${((course.topics.length - 1) / course.topics.length) * 100}%`);
     assert.equal(page.querySelector(".progress-meter-label").textContent, `${course.topics.length - 1} / ${course.topics.length} read`);
     assert.equal(page.querySelectorAll(".topic-card-visited").length, course.topics.length - 1);
     assert.equal(estimate.textContent, readingTimeLabel(estimatedReadingMinutes(course.topics[0]), courseProgress(course).totalMinutes));

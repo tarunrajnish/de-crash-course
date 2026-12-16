@@ -44,11 +44,21 @@ export function renderTopicList(courseId: string): HTMLElement {
   const progressWrap = el("div", {
     className: "progress-meter",
   });
+  const progressTrack = el("div", { className: "progress-meter-track course-progress-track" });
   const progressBar = el("progress", {
-    className: "progress-meter-track",
+    className: "course-progress-accessible",
     attrs: { value: String(visited), max: String(total || 1), "aria-label": `${course.title}: topics read` },
   });
-  progressWrap.appendChild(progressBar);
+  const progressVisual = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  progressVisual.setAttribute("class", "course-progress-visual");
+  progressVisual.setAttribute("aria-hidden", "true");
+  const progressFill = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+  progressFill.setAttribute("class", "course-progress-fill");
+  progressFill.setAttribute("height", "100%");
+  progressFill.setAttribute("width", `${(visited / (total || 1)) * 100}%`);
+  progressVisual.appendChild(progressFill);
+  progressTrack.append(progressBar, progressVisual);
+  progressWrap.appendChild(progressTrack);
   const progressLabel = el("span", {
     className: "progress-meter-label",
     text: `${visited} / ${total} read`,
@@ -128,6 +138,7 @@ export function renderTopicList(courseId: string): HTMLElement {
     const current = courseProgress(course);
     saveError.hidden = true;
     progressBar.setAttribute("value", String(current.visited));
+    progressFill.setAttribute("width", `${(current.visited / (total || 1)) * 100}%`);
     progressLabel.textContent = `${current.visited} / ${total} read`;
     readingEstimate.textContent = readingTimeLabel(current.remainingMinutes, current.totalMinutes);
     const completed = current.visited === total;
