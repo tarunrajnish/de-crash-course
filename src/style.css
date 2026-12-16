@@ -831,6 +831,35 @@ a:hover {
   text-decoration: underline;
 }
 
+.continue-reading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  margin: 0 0 24px;
+  padding: 12px 16px;
+  border: 1px solid var(--accent-border);
+  border-radius: 12px;
+  background: var(--accent-bg);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.continue-reading:hover,
+.continue-reading:focus-visible {
+  text-decoration: underline;
+}
+
+.continue-reading:focus-visible {
+  outline: 2px solid var(--accent-dark);
+  outline-offset: 3px;
+}
+
+.continue-reading-label {
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+
 .eyebrow {
   margin: 0;
   display: inline-flex;

@@ -2,7 +2,7 @@ import { findTopic } from "../content";
 import type { ComparisonTable, ContentSection, SelfTestQuestion, WorkedExample } from "../content/types";
 import { el } from "../lib/dom";
 import { breadcrumb } from "../lib/breadcrumb";
-import { markVisited } from "../lib/progress";
+import { markVisited, saveLastOpened } from "../lib/progress";
 import { renderInlineText } from "../lib/inlineCode";
 import { createGlossaryRenderer } from "../lib/glossary";
 import { routeToPath } from "../lib/router";
@@ -136,7 +136,16 @@ export function renderTopicDetail(courseId: string, topicId: string): HTMLElemen
   const { course, topic } = found;
   const renderDefinitions = createGlossaryRenderer(topic.glossary);
   const renderText: RenderText = (target, text) => renderInlineText(target, text, renderDefinitions);
-  markVisited(course.id, topic.id);
+  try {
+    markVisited(course.id, topic.id);
+  } catch (error) {
+    console.error("Unable to save reading progress.", error);
+  }
+  try {
+    saveLastOpened(course.id, topic.id);
+  } catch (error) {
+    console.error("Unable to save the last opened lesson.", error);
+  }
 
   root.appendChild(breadcrumb([
     { label: "Home", route: { name: "home" } },

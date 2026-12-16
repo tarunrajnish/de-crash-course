@@ -2,7 +2,7 @@ import { courses } from "../content";
 import { el } from "../lib/dom";
 import { icon } from "../lib/icons";
 import { routeToPath } from "../lib/router";
-import { courseProgress, overallProgress, resetProgress } from "../lib/progress";
+import { courseProgress, lastOpenedTopic, overallProgress, resetProgress } from "../lib/progress";
 import { addProgressNotice } from "../lib/progressNotice";
 import { readingTimeLabel, READING_TIME_DESCRIPTION } from "../lib/readingTime";
 
@@ -80,6 +80,17 @@ export function renderHome(): HTMLElement {
   addProgressNotice(overallWrap);
   root.appendChild(overallWrap);
 
+  const lastOpened = lastOpenedTopic();
+  if (lastOpened) {
+    const resume = el("a", {
+      className: "continue-reading",
+      attrs: { href: routeToPath({ name: "topic-detail", courseId: lastOpened.course.id, topicId: lastOpened.topic.id }) },
+    });
+    resume.appendChild(el("span", { className: "continue-reading-label", text: "Continue reading" }));
+    resume.appendChild(el("span", { text: `${lastOpened.topic.title} \u2192` }));
+    root.appendChild(resume);
+  }
+
   const gridHeading = el("div", { className: "grid-heading" });
   const gridTitle = el("h2", { className: "grid-heading-title" });
   gridTitle.appendChild(icon("bolt", "grid-heading-icon"));
@@ -130,12 +141,12 @@ export function renderHome(): HTMLElement {
   root.appendChild(grid);
 
   const whatsNew = el("p", { className: "home-whats-new" });
-  whatsNew.appendChild(el("strong", { text: "What's new (updated November 30, 2026): " }));
-  whatsNew.appendChild(document.createTextNode("a "));
+  whatsNew.appendChild(el("strong", { text: "What's new (updated December 16, 2026): " }));
+  whatsNew.appendChild(document.createTextNode("continue reading your last opened lesson, with updated search, theme, and progress transitions. Explore the "));
   whatsNew.appendChild(el("a", { text: "one-page summary", attrs: { href: routeToPath({ name: "summary" }) } }));
-  whatsNew.appendChild(document.createTextNode(" of every topic set, and an "));
+  whatsNew.appendChild(document.createTextNode(" and "));
   whatsNew.appendChild(el("a", { text: "About page", attrs: { href: routeToPath({ name: "about" }) } }));
-  whatsNew.appendChild(document.createTextNode(" covering the author and review status."));
+  whatsNew.appendChild(document.createTextNode("."));
   root.appendChild(whatsNew);
 
   return root;

@@ -26,6 +26,9 @@ resets only that topic, updates the count and remaining time immediately,
 and preserves all other topics. The homepage retains its global reset.
 Remaining time returns to the total when progress is reset. Estimates and
 progress stay device-local; they do not measure time spent reading.
+The homepage links to the last lesson opened in this browser. That link is
+device-local, requires browser storage and JavaScript, and is cleared by a
+global progress reset or by resetting that lesson.
 
 Each lesson selects around five core concepts, with a maximum of ten.
 Only the first occurrence of each concept in the lesson body gets a

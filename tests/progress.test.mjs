@@ -26,6 +26,7 @@ const { courseProgress, overallProgress, isVisited, markVisited, markCourseCompl
 const { estimatedReadingMinutes, readingTimeLabel } = await server.ssrLoadModule("/src/lib/readingTime.ts");
 const { renderHome } = await server.ssrLoadModule("/src/pages/home.ts");
 const { renderTopicList } = await server.ssrLoadModule("/src/pages/topicList.ts");
+const { renderTopicDetail } = await server.ssrLoadModule("/src/pages/topicDetail.ts");
 
 function emptyTopic(id = "timed") {
   return { id, title: "", shortDescription: "", glossary: [], sections: [], selfTest: [] };
@@ -34,6 +35,81 @@ function emptyTopic(id = "timed") {
 function words(count) {
   return Array(count).fill("word").join(" ");
 }
+
+test("continue reading follows the last opened lesson, ignores invalid entries, and respects resets", () => {
+  const values = new Map();
+  const previousStorage = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  const previousDocument = Object.getOwnPropertyDescriptor(globalThis, "document");
+  const previousWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+  const previousError = console.error;
+  const errors = [];
+  let blocked = false;
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {
+      getItem: key => values.get(key) ?? null,
+      setItem: (key, value) => {
+        if (blocked) throw new Error("Storage blocked");
+        values.set(key, value);
+      },
+      removeItem: key => values.delete(key),
+    },
+  });
+  Object.defineProperty(globalThis, "document", {
+    configurable: true,
+    value: parseHTML("<html><body></body></html>").document,
+  });
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: { Event, dispatchEvent: () => true },
+  });
+  console.error = (...args) => errors.push(args);
+  try {
+    const course = courses[0];
+    const [first, second] = course.topics;
+    assert.equal(renderHome().querySelector(".continue-reading"), null);
+    renderTopicDetail(course.id, first.id);
+    let link = renderHome().querySelector(".continue-reading");
+    assert.ok(link.textContent.includes(first.title));
+    assert.ok(link.getAttribute("href").endsWith(`/course/${course.id}/topic/${first.id}/`));
+    renderTopicDetail(course.id, second.id);
+    link = renderHome().querySelector(".continue-reading");
+    assert.ok(link.textContent.includes(second.title));
+    assert.ok(link.getAttribute("href").endsWith(`/course/${course.id}/topic/${second.id}/`));
+    resetTopicProgress(course.id, first.id);
+    assert.ok(renderHome().querySelector(".continue-reading"));
+    resetTopicProgress(course.id, second.id);
+    assert.equal(renderHome().querySelector(".continue-reading"), null);
+    renderTopicDetail(course.id, first.id);
+    resetProgress();
+    assert.equal(renderHome().querySelector(".continue-reading"), null);
+
+    values.set("de-crash-course-last-opened", JSON.stringify({
+      courseId: "pushdown-and-caching", topicId: "predicate-partition-pruning",
+    }));
+    assert.ok(renderHome().querySelector(".continue-reading").getAttribute("href")
+      .endsWith("/course/transformations-joins-skew/topic/predicate-partition-pruning/"));
+    renderTopicDetail(course.id, "removed");
+    assert.ok(renderHome().querySelector(".continue-reading").getAttribute("href")
+      .endsWith("/course/transformations-joins-skew/topic/predicate-partition-pruning/"));
+    values.set("de-crash-course-last-opened", JSON.stringify({ courseId: course.id, topicId: "removed" }));
+    assert.equal(renderHome().querySelector(".continue-reading"), null);
+    values.set("de-crash-course-last-opened", "{bad");
+    assert.equal(renderHome().querySelector(".continue-reading"), null);
+    assert.equal(errors.length, 1);
+    blocked = true;
+    assert.equal(renderTopicDetail(course.id, first.id).querySelector("h1").textContent, first.title);
+    assert.equal(errors.length, 3);
+  } finally {
+    console.error = previousError;
+    if (previousStorage) Object.defineProperty(globalThis, "localStorage", previousStorage);
+    else delete globalThis.localStorage;
+    if (previousDocument) Object.defineProperty(globalThis, "document", previousDocument);
+    else delete globalThis.document;
+    if (previousWindow) Object.defineProperty(globalThis, "window", previousWindow);
+    else delete globalThis.window;
+  }
+});
 
 test("merged lessons retain old read markers without double-counting or losing other progress", () => {
   const storageKey = "de-crash-course-progress";

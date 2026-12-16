@@ -1,8 +1,9 @@
 import type { Course } from "../content/types";
-import { canonicalCourseId, courseAliases } from "../content";
+import { canonicalCourseId, courseAliases, findTopic } from "../content";
 import { estimatedReadingMinutes } from "./readingTime";
 
 const STORAGE_KEY = "de-crash-course-progress";
+const LAST_OPENED_KEY = "de-crash-course-last-opened";
 export const PROGRESS_CHANGED_EVENT = "de-crash-course-progress-changed";
 
 function notifyProgressChanged(): void {
@@ -47,6 +48,26 @@ export function markVisited(courseId: string, topicId: string): void {
   writeVisited(visited);
 }
 
+export function saveLastOpened(courseId: string, topicId: string): void {
+  if (import.meta.env.SSR) return;
+  localStorage.setItem(LAST_OPENED_KEY, JSON.stringify({ courseId: canonicalCourseId(courseId), topicId }));
+}
+
+export function lastOpenedTopic(): ReturnType<typeof findTopic> {
+  if (import.meta.env.SSR) return undefined;
+  try {
+    const raw = localStorage.getItem(LAST_OPENED_KEY);
+    if (!raw) return undefined;
+    const saved: unknown = JSON.parse(raw);
+    if (!saved || typeof saved !== "object" || !("courseId" in saved) || !("topicId" in saved)
+      || typeof saved.courseId !== "string" || typeof saved.topicId !== "string") return undefined;
+    return findTopic(saved.courseId, saved.topicId);
+  } catch (error) {
+    console.error("Unable to read the last opened lesson.", error);
+    return undefined;
+  }
+}
+
 export function markCourseCompleted(course: Course): void {
   if (import.meta.env.SSR) return;
   const visited = readVisited();
@@ -67,6 +88,10 @@ export function resetTopicProgress(courseId: string, topicId: string): void {
     }
   }
   writeVisited(visited);
+  const last = lastOpenedTopic();
+  if (last?.course.id === canonicalId && last.topic.id === topicId) {
+    localStorage.removeItem(LAST_OPENED_KEY);
+  }
 }
 
 export function isVisited(courseId: string, topicId: string): boolean {
@@ -104,5 +129,6 @@ export function overallProgress(courses: Course[]): CourseProgress {
 
 export function resetProgress(): void {
   localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(LAST_OPENED_KEY);
   notifyProgressChanged();
 }
