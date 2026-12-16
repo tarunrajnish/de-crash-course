@@ -1872,6 +1872,53 @@ a:hover {
   line-height: 1.55;
 }
 
+.related-topics {
+  margin-top: 40px;
+}
+
+.related-topics-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.related-topics-list a {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.related-topics-list a:hover,
+.related-topics-list a:focus-visible {
+  border-color: var(--accent-border);
+  color: var(--accent-dark);
+}
+
+.related-topics-list a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.related-topic-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.related-topic-course {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
 .topic-navigation {
   display: flex;
   justify-content: space-between;

@@ -136,7 +136,7 @@ test("lesson section links and contents work in prerendered pages", async () => 
       const { document } = parseHTML(await readFile(outputFile(pathname), "utf8"));
       const headings = [...document.querySelectorAll(".lesson-section-heading")];
       const expected = topic.sections.length + Number(!!topic.videos?.length)
-        + Number(!!topic.example) + Number(topic.selfTest.length > 0);
+        + Number(!!topic.example) + Number(topic.selfTest.length > 0) + 1;
       assert.equal(headings.length, expected, pathname);
       const ids = headings.map(heading => heading.id);
       assert.equal(new Set(ids).size, ids.length, pathname);
@@ -176,6 +176,29 @@ test("duplicate and punctuation-only section headings receive distinct links", (
     topic.sections = originalSections;
     if (previous) Object.defineProperty(globalThis, "document", previous);
     else delete globalThis.document;
+  }
+});
+
+test("each lesson links to two distinct existing related lessons", async () => {
+  for (const course of courses) {
+    for (const topic of course.topics) {
+      const current = routeToPath({ name: "topic-detail", courseId: course.id, topicId: topic.id });
+      const { document } = parseHTML(await readFile(outputFile(new URL(current, home).pathname), "utf8"));
+      const links = [...document.querySelectorAll(".related-topics-list a")];
+      assert.equal(links.length, 2, current);
+      assert.equal(new Set(links.map(link => link.getAttribute("href"))).size, 2, current);
+      for (const link of links) {
+        const href = link.getAttribute("href");
+        assert.notEqual(href, current);
+        const route = parsePath(new URL(href, home).pathname);
+        assert.equal(route.name, "topic-detail", href);
+        const relatedCourse = courses.find(candidate => candidate.id === route.courseId);
+        const relatedTopic = relatedCourse?.topics.find(candidate => candidate.id === route.topicId);
+        assert.ok(relatedTopic, href);
+        assert.equal(link.querySelector(".related-topic-title").textContent, relatedTopic.title);
+        assert.equal(link.querySelector(".related-topic-course").textContent, relatedCourse.title);
+      }
+    }
   }
 });
 

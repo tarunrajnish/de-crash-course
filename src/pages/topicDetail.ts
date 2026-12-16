@@ -1,4 +1,5 @@
 import { findTopic } from "../content";
+import { getRelatedTopics } from "../content/relatedTopics";
 import type { ComparisonTable, ContentSection, SelfTestQuestion, WorkedExample } from "../content/types";
 import { el } from "../lib/dom";
 import { breadcrumb } from "../lib/breadcrumb";
@@ -213,6 +214,7 @@ export function renderTopicDetail(courseId: string, topicId: string): HTMLElemen
     if (topic.videos?.length) entries.push({ title: "Video", id: "lesson-video-heading" });
     if (topic.example) entries.push({ title: "Worked example", id: "worked-example-heading" });
     if (topic.selfTest.length) entries.push({ title: "Practice / self-test", id: "lesson-self-test-heading" });
+    entries.push({ title: "Related topics", id: "lesson-related-topics-heading" });
     for (const entry of entries) {
       list.appendChild(el("li", {}, [el("a", { text: entry.title, attrs: { href: `#${entry.id}` } })]));
     }
@@ -264,6 +266,20 @@ export function renderTopicDetail(courseId: string, topicId: string): HTMLElemen
     testSection.appendChild(list);
     root.appendChild(testSection);
   }
+
+  const related = el("section", { className: "related-topics", attrs: { "aria-labelledby": "lesson-related-topics-heading" } });
+  related.appendChild(sectionHeading("Related topics", "lesson-related-topics-heading"));
+  const relatedList = el("ul", { className: "related-topics-list" });
+  for (const lesson of getRelatedTopics(topic.id)) {
+    const link = el("a", {
+      attrs: { href: routeToPath({ name: "topic-detail", courseId: lesson.course.id, topicId: lesson.topic.id }) },
+    });
+    link.appendChild(el("span", { className: "related-topic-title", text: lesson.topic.title }));
+    link.appendChild(el("span", { className: "related-topic-course", text: lesson.course.title }));
+    relatedList.appendChild(el("li", {}, [link]));
+  }
+  related.appendChild(relatedList);
+  root.appendChild(related);
 
   const topicIndex = course.topics.indexOf(topic);
   const navigation = el("nav", {
