@@ -142,7 +142,7 @@ export function renderHome(): HTMLElement {
 
   const whatsNew = el("p", { className: "home-whats-new" });
   whatsNew.appendChild(el("strong", { text: "What's new (updated December 16, 2026): " }));
-  whatsNew.appendChild(document.createTextNode("continue reading your last opened lesson, with updated search, theme, and progress transitions. Explore the "));
+  whatsNew.appendChild(document.createTextNode("longer lessons have a contents list, and every lesson section has a shareable link. Continue reading your last opened lesson, or explore the "));
   whatsNew.appendChild(el("a", { text: "one-page summary", attrs: { href: routeToPath({ name: "summary" }) } }));
   whatsNew.appendChild(document.createTextNode(" and "));
   whatsNew.appendChild(el("a", { text: "About page", attrs: { href: routeToPath({ name: "about" }) } }));

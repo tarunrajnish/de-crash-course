@@ -128,6 +128,57 @@ test("legacy links resolve and invalid routes do not become the homepage", () =>
   assert.equal(pageMetadata({ name: "topic-detail", courseId: courses[0].id, topicId: "missing" }).found, false);
 });
 
+test("lesson section links and contents work in prerendered pages", async () => {
+  for (const course of courses) {
+    for (const topic of course.topics) {
+      const route = { name: "topic-detail", courseId: course.id, topicId: topic.id };
+      const pathname = new URL(pageMetadata(route).canonical).pathname;
+      const { document } = parseHTML(await readFile(outputFile(pathname), "utf8"));
+      const headings = [...document.querySelectorAll(".lesson-section-heading")];
+      const expected = topic.sections.length + Number(!!topic.videos?.length)
+        + Number(!!topic.example) + Number(topic.selfTest.length > 0);
+      assert.equal(headings.length, expected, pathname);
+      const ids = headings.map(heading => heading.id);
+      assert.equal(new Set(ids).size, ids.length, pathname);
+      for (const heading of headings) {
+        const link = heading.querySelector(".section-permalink");
+        assert.ok(heading.id, pathname);
+        assert.equal(link.getAttribute("href"), `#${heading.id}`, pathname);
+        assert.ok(link.getAttribute("aria-label"), pathname);
+        assert.equal(document.querySelectorAll(`[id="${heading.id}"]`).length, 1, pathname);
+      }
+      const contents = document.querySelector(".lesson-contents");
+      if (topic.sections.length < 4) {
+        assert.equal(contents, null, pathname);
+      } else {
+        assert.ok(contents, pathname);
+        assert.deepEqual([...contents.querySelectorAll("a")].map(link => link.getAttribute("href")),
+          ids.map(id => `#${id}`), pathname);
+      }
+    }
+  }
+});
+
+test("duplicate and punctuation-only section headings receive distinct links", () => {
+  const course = courses[0];
+  const topic = course.topics[0];
+  const originalSections = topic.sections;
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "document");
+  try {
+    globalThis.document = parseHTML("<html><body></body></html>").document;
+    topic.sections = ["Example", "Example", "Example 2", "!!!"].map(heading => ({ heading, paragraphs: [] }));
+    const page = renderPage({ name: "topic-detail", courseId: course.id, topicId: topic.id });
+    const ids = [...page.querySelectorAll(".content-wrap .lesson-section-heading")].map(heading => heading.id);
+    assert.deepEqual(ids, ["section-example", "section-example-2", "section-example-2-2", "section-section"]);
+    assert.deepEqual([...page.querySelectorAll(".lesson-contents-list a")].slice(0, 4)
+      .map(link => link.getAttribute("href")), ids.map(id => `#${id}`));
+  } finally {
+    topic.sections = originalSections;
+    if (previous) Object.defineProperty(globalThis, "document", previous);
+    else delete globalThis.document;
+  }
+});
+
 test("every page ships full HTML, unique metadata, and working internal links without JavaScript", async () => {
   const titles = new Set();
   const canonicals = new Set();

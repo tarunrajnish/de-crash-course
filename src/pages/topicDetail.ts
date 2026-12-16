@@ -10,6 +10,30 @@ import { routeToPath } from "../lib/router";
 const SHOW_ANIMATIONS = false;
 type RenderText = (target: HTMLElement, text: string) => void;
 
+function sectionHeading(title: string, id: string): HTMLHeadingElement {
+  const heading = el("h2", { className: "section-heading lesson-section-heading", attrs: { id } });
+  heading.appendChild(document.createTextNode(title));
+  heading.appendChild(el("a", {
+    className: "section-permalink",
+    attrs: { href: `#${id}`, "aria-label": `Link to ${title}`, title: `Link to ${title}` },
+  }));
+  return heading;
+}
+
+function sectionIds(sections: ContentSection[]): string[] {
+  const used = new Set<string>();
+  return sections.map((section) => {
+    const slug = section.heading.toLowerCase().normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "section";
+    const base = `section-${slug}`;
+    let id = base;
+    let suffix = 2;
+    while (used.has(id)) id = `${base}-${suffix++}`;
+    used.add(id);
+    return id;
+  });
+}
+
 function renderTable(table: ComparisonTable, renderText: RenderText): HTMLElement {
   const wrap = el("div", { className: "table-wrap" });
   if (table.caption) wrap.appendChild(el("p", { className: "table-caption", text: table.caption }));
@@ -34,9 +58,9 @@ function renderTable(table: ComparisonTable, renderText: RenderText): HTMLElemen
   return wrap;
 }
 
-function renderSection(section: ContentSection, renderText: RenderText): HTMLElement {
+function renderSection(section: ContentSection, id: string, renderText: RenderText): HTMLElement {
   const wrap = el("section", { className: "content-section" });
-  wrap.appendChild(el("h2", { className: "section-heading", text: section.heading }));
+  wrap.appendChild(sectionHeading(section.heading, id));
   for (const p of section.paragraphs) {
     const para = el("p", { className: "section-paragraph" });
     renderText(para, p);
@@ -92,11 +116,7 @@ function renderExample(example: WorkedExample, renderText: RenderText): HTMLElem
     className: "worked-example",
     attrs: { "aria-labelledby": "worked-example-heading" },
   });
-  section.appendChild(el("h2", {
-    className: "section-heading",
-    text: "Worked example",
-    attrs: { id: "worked-example-heading" },
-  }));
+  section.appendChild(sectionHeading("Worked example", "worked-example-heading"));
   section.appendChild(el("h3", { className: "worked-example-title", text: example.title }));
   const description = el("p", { className: "worked-example-description" });
   renderText(description, example.description);
@@ -184,6 +204,22 @@ export function renderTopicDetail(courseId: string, topicId: string): HTMLElemen
   }
   root.appendChild(attribution);
 
+  const ids = sectionIds(topic.sections);
+  if (topic.sections.length >= 4) {
+    const contents = el("nav", { className: "lesson-contents", attrs: { "aria-label": "Lesson contents" } });
+    contents.appendChild(el("p", { className: "lesson-contents-title", text: "In this lesson" }));
+    const list = el("ul", { className: "lesson-contents-list" });
+    const entries = topic.sections.map((section, index) => ({ title: section.heading, id: ids[index] }));
+    if (topic.videos?.length) entries.push({ title: "Video", id: "lesson-video-heading" });
+    if (topic.example) entries.push({ title: "Worked example", id: "worked-example-heading" });
+    if (topic.selfTest.length) entries.push({ title: "Practice / self-test", id: "lesson-self-test-heading" });
+    for (const entry of entries) {
+      list.appendChild(el("li", {}, [el("a", { text: entry.title, attrs: { href: `#${entry.id}` } })]));
+    }
+    contents.appendChild(list);
+    root.appendChild(contents);
+  }
+
   if (SHOW_ANIMATIONS && topic.animation) {
     const figure = el("figure", { className: "animation-figure" });
     const img = el("img", {
@@ -201,12 +237,12 @@ export function renderTopicDetail(courseId: string, topicId: string): HTMLElemen
     className: "content-wrap",
     attrs: { itemprop: "articleBody" },
   });
-  for (const section of topic.sections) contentWrap.appendChild(renderSection(section, renderText));
+  topic.sections.forEach((section, index) => contentWrap.appendChild(renderSection(section, ids[index], renderText)));
   root.appendChild(contentWrap);
 
   if (topic.videos && topic.videos.length > 0) {
     const videoSection = el("section", { className: "content-section videos-section" });
-    videoSection.appendChild(el("h2", { className: "section-heading", text: "Video" }));
+    videoSection.appendChild(sectionHeading("Video", "lesson-video-heading"));
     const list = el("ul", { className: "video-list" });
     for (const v of topic.videos) {
       const li = el("li");
@@ -222,7 +258,7 @@ export function renderTopicDetail(courseId: string, topicId: string): HTMLElemen
 
   if (topic.selfTest.length > 0) {
     const testSection = el("section", { className: "content-section self-test-section" });
-    testSection.appendChild(el("h2", { className: "section-heading", text: "Practice / self-test" }));
+    testSection.appendChild(sectionHeading("Practice / self-test", "lesson-self-test-heading"));
     const list = el("div", { className: "self-test-list" });
     topic.selfTest.forEach((q, i) => list.appendChild(renderSelfTestItem(q, i, renderText)));
     testSection.appendChild(list);

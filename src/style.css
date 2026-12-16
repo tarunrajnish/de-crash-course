@@ -1493,6 +1493,58 @@ a:hover {
   text-align: center;
 }
 
+.lesson-contents {
+  margin: 0 0 28px;
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-elevated);
+}
+
+.lesson-contents-title {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+
+.lesson-contents-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 4px 24px;
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14px;
+}
+
+.lesson-contents a,
+.section-permalink {
+  color: var(--accent-dark);
+}
+
+.lesson-contents a:focus-visible,
+.section-permalink:focus-visible {
+  outline: 2px solid var(--accent-dark);
+  outline-offset: 3px;
+}
+
+.lesson-section-heading {
+  scroll-margin-top: 80px;
+}
+
+.section-permalink {
+  margin-left: 8px;
+  font-size: 0.8em;
+  text-decoration: none;
+}
+
+.section-permalink::before {
+  content: "#";
+}
+
+.section-permalink:hover,
+.section-permalink:focus-visible {
+  text-decoration: underline;
+}
+
 .content-wrap {
   display: flex;
   flex-direction: column;

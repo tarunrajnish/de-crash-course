@@ -10,6 +10,8 @@ video links, compact worked-example tables and step flows, and a click-to-reveal
 section.
 Previous and Next links at the end of each lesson follow the order within
 its concept, stopping at the first and last topics.
+Lessons with four or more content sections include a contents list. Each lesson
+section heading has a link that can be copied to share that section directly.
 
 Global progress, concept tiles, and concept pages show estimated remaining
 and total reading time. Estimates use 200 words per minute, rounded up per
