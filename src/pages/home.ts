@@ -52,11 +52,11 @@ export function renderHome(): HTMLElement {
   });
   const overallTrack = el("progress", {
     className: "progress-meter-track",
-    attrs: { value: String(overallVisited), max: String(overallTotal || 1), "aria-label": "Topics read overall" },
+    attrs: { value: String(overallVisited), max: String(overallTotal || 1), "aria-label": "Lessons opened or marked complete overall" },
   });
   overallWrap.appendChild(overallTrack);
   overallWrap.appendChild(
-    el("span", { className: "progress-meter-label", text: `${overallVisited} / ${overallTotal} topics read overall` }),
+    el("span", { className: "progress-meter-label", text: `${overallVisited} / ${overallTotal} lessons tracked` }),
   );
   overallWrap.appendChild(el("span", {
     className: "reading-time-estimate",
@@ -124,7 +124,7 @@ export function renderHome(): HTMLElement {
     });
     const tileTrack = el("progress", {
       className: "tile-progress-track",
-      attrs: { value: String(visited), max: String(total || 1), "aria-label": `${course.title}: topics read` },
+      attrs: { value: String(visited), max: String(total || 1), "aria-label": `${course.title}: lessons opened or marked complete` },
     });
     tileProgress.appendChild(tileTrack);
     tileProgress.appendChild(el("span", { className: "tile-progress-label", text: `${visited}/${total}` }));
@@ -142,7 +142,7 @@ export function renderHome(): HTMLElement {
 
   const whatsNew = el("p", { className: "home-whats-new" });
   whatsNew.appendChild(el("strong", { text: "What's new (updated December 16, 2026): " }));
-  whatsNew.appendChild(document.createTextNode("lessons now link to related topics. Longer lessons have a contents list, and every lesson section has a shareable link. Continue reading your last opened lesson, or explore the "));
+  whatsNew.appendChild(document.createTextNode("progress labels now clarify that opening a lesson counts toward progress. Lessons link to related topics, with contents lists and shareable section links. Explore the "));
   whatsNew.appendChild(el("a", { text: "one-page summary", attrs: { href: routeToPath({ name: "summary" }) } }));
   whatsNew.appendChild(document.createTextNode(" and "));
   whatsNew.appendChild(el("a", { text: "About page", attrs: { href: routeToPath({ name: "about" }) } }));

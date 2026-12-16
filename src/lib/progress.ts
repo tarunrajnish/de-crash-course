@@ -40,7 +40,7 @@ function hasVisited(visited: Set<string>, courseId: string, topicId: string): bo
       && alias.topicIds.includes(topicId) && visited.has(key(alias.id, topicId)));
 }
 
-/** Marks a topic as read. Progress is stored locally in this browser only; there is no account or server-side sync. */
+/** Tracks a topic locally in this browser; there is no account or server-side sync. */
 export function markVisited(courseId: string, topicId: string): void {
   if (import.meta.env.SSR) return;
   const visited = readVisited();
