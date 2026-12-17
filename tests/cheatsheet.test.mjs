@@ -134,6 +134,7 @@ test("an incoming tip anchor reveals a tip hidden by the current filters", () =>
 test("global search finds tip explanations and code and navigates to the matching anchor", () => {
   const index = buildSearchIndex();
   assert.ok(index.some(entry => entry.route.name === "topic-detail"), "Keep lesson results");
+  assert.ok(index.find(entry => entry.route.name === "topic-detail").description);
   const destinations = index.map(entry => `${routeToPath(entry.route)}#${entry.fragment ?? ""}`);
   assert.equal(new Set(destinations).size, destinations.length, "Each destination appears once");
   for (const [query, id] of [
@@ -167,11 +168,81 @@ test("global search finds tip explanations and code and navigates to the matchin
     const result = document.querySelector(".search-result");
     assert.match(result.textContent, /median/);
     assert.match(result.textContent, /Cheatsheet \/ MySQL/);
+    assert.ok(result.querySelector(".search-result-description").textContent);
+    assert.ok(!result.querySelector(".search-result-description").textContent.includes("`"));
     result.click();
     assert.equal(destination, `${routeToPath({ name: "cheatsheet" })}#sql-mysql-median`);
     navigate({ name: "home" });
     assert.equal(destination, routeToPath({ name: "home" }));
   } finally {
+    if (previousLocation) Object.defineProperty(dom.window, "location", previousLocation);
+    else delete dom.window.location;
+    dom.restore();
+  }
+});
+
+test("search descriptions appear and closing restores focus without a delayed refocus", () => {
+  const dom = installDOM();
+  const previousAnimationFrame = Object.getOwnPropertyDescriptor(globalThis, "requestAnimationFrame");
+  const previousLocation = Object.getOwnPropertyDescriptor(dom.window, "location");
+  const frames = [];
+  let destination;
+  Object.defineProperty(globalThis, "requestAnimationFrame", {
+    configurable: true, value: callback => { frames.push(callback); },
+  });
+  Object.defineProperty(dom.window, "location", {
+    configurable: true, value: { assign: href => { destination = href; } },
+  });
+  try {
+    const controls = document.createElement("div");
+    document.body.appendChild(controls);
+    initSearch(controls);
+    const trigger = controls.querySelector(".search-trigger");
+    const input = document.querySelector(".search-input");
+    const overlay = document.querySelector(".search-overlay");
+    let focus = "";
+    trigger.focus = () => { focus = "trigger"; };
+    input.focus = () => { focus = "input"; };
+    const key = (target, key, extra = {}) => {
+      const event = new dom.window.Event("keydown", { bubbles: true, cancelable: true });
+      Object.defineProperties(event, {
+        key: { value: key },
+        ctrlKey: { value: extra.ctrlKey ?? false },
+        metaKey: { value: extra.metaKey ?? false },
+      });
+      target.dispatchEvent(event);
+    };
+
+    trigger.click();
+    assert.equal(trigger.getAttribute("aria-expanded"), "true");
+    frames.shift()();
+    assert.equal(focus, "input");
+    const lesson = buildSearchIndex().find(entry => entry.route.name === "topic-detail");
+    assert.equal(overlay.querySelector(".search-result-description").textContent, lesson.description);
+    key(overlay.querySelector(".search-result"), "Escape");
+    assert.equal(focus, "trigger");
+    assert.equal(trigger.getAttribute("aria-expanded"), "false");
+    assert.equal(overlay.classList.contains("search-overlay--open"), false);
+
+    key(document, "k", { ctrlKey: true });
+    key(document, "k", { ctrlKey: true });
+    assert.equal(focus, "trigger");
+    frames.shift()();
+    assert.equal(focus, "trigger", "A pending open must not focus a closed panel");
+
+    trigger.click();
+    frames.shift()();
+    overlay.click();
+    assert.equal(focus, "trigger");
+    trigger.click();
+    frames.shift()();
+    focus = "before navigation";
+    overlay.querySelector(".search-result").click();
+    assert.ok(destination);
+    assert.equal(focus, "before navigation", "Navigating should not restore focus to the trigger");
+  } finally {
+    if (previousAnimationFrame) Object.defineProperty(globalThis, "requestAnimationFrame", previousAnimationFrame);
+    else delete globalThis.requestAnimationFrame;
     if (previousLocation) Object.defineProperty(dom.window, "location", previousLocation);
     else delete dom.window.location;
     dom.restore();

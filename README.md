@@ -8,6 +8,8 @@ Homepage tile grid of topic sets, drill into a topic list, drill into a
 detail page with taught content, embedded SVG animations where available,
 video links, compact worked-example tables and step flows, and a click-to-reveal practice
 section.
+Global search shows a short description with each result. Escape, the backdrop,
+or the search shortcut closes the panel and returns focus to the Search button.
 Previous and Next links at the end of each lesson follow the order within
 its concept, stopping at the first and last topics.
 Lessons with four or more content sections include a contents list. Each lesson

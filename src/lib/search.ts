@@ -10,6 +10,7 @@ interface SearchEntry {
   fragment?: string;
   title: string;
   category: string;
+  description: string;
   haystack: string;
 }
 
@@ -21,6 +22,7 @@ export function buildSearchIndex(): SearchEntry[] {
         route: { name: "topic-detail", courseId: course.id, topicId: topic.id },
         title: topic.title,
         category: course.title,
+        description: topic.shortDescription,
         haystack: `${course.title} ${topic.title} ${topic.shortDescription}`.toLowerCase(),
       });
     }
@@ -33,6 +35,7 @@ export function buildSearchIndex(): SearchEntry[] {
           fragment: tip.id,
           title: tip.title,
           category: `Cheatsheet / ${group.title}`,
+          description: (tip.paragraphs[0] ?? "").replaceAll("`", ""),
           haystack: cheatsheetSearchText(group, tip),
         });
       }
@@ -51,7 +54,7 @@ export function matchesSearchQuery(text: string, query: string): boolean {
 export function initSearch(controls: HTMLElement): void {
   const index = buildSearchIndex();
 
-  const overlay = el("div", { className: "search-overlay" });
+  const overlay = el("div", { className: "search-overlay", attrs: { id: "site-search" } });
   const modal = el("div", { className: "search-modal" });
 
   const inputRow = el("div", { className: "search-input-row" });
@@ -76,22 +79,30 @@ export function initSearch(controls: HTMLElement): void {
 
   let activeIndex = 0;
   let currentResults: SearchEntry[] = [];
+  let openVersion = 0;
 
-  function close(): void {
+  function close(restoreFocus = true): void {
+    openVersion++;
     overlay.classList.remove("search-overlay--open");
     input.value = "";
     document.body.classList.remove("search-open");
+    trigger.setAttribute("aria-expanded", "false");
+    if (restoreFocus) trigger.focus({ preventScroll: true });
   }
 
   function open(): void {
+    const version = ++openVersion;
     overlay.classList.add("search-overlay--open");
     document.body.classList.add("search-open");
+    trigger.setAttribute("aria-expanded", "true");
     render("");
-    requestAnimationFrame(() => input.focus());
+    requestAnimationFrame(() => {
+      if (version === openVersion) input.focus();
+    });
   }
 
   function go(entry: SearchEntry): void {
-    close();
+    close(false);
     navigate(entry.route, entry.fragment);
   }
 
@@ -113,6 +124,7 @@ export function initSearch(controls: HTMLElement): void {
       });
       item.appendChild(el("span", { className: "search-result-topic", text: entry.title }));
       item.appendChild(el("span", { className: "search-result-course", text: entry.category }));
+      if (entry.description) item.appendChild(el("span", { className: "search-result-description", text: entry.description }));
       item.addEventListener("mouseenter", () => setActive(i));
       item.addEventListener("click", () => go(entry));
       resultsList.appendChild(item);
@@ -139,7 +151,11 @@ export function initSearch(controls: HTMLElement): void {
       e.preventDefault();
       const entry = currentResults[activeIndex];
       if (entry) go(entry);
-    } else if (e.key === "Escape") {
+    }
+  });
+
+  overlay.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
       e.preventDefault();
       close();
     }
@@ -165,7 +181,7 @@ export function initSearch(controls: HTMLElement): void {
 
   const trigger = el("button", {
     className: "search-trigger",
-    attrs: { type: "button", "aria-label": searchLabel },
+    attrs: { type: "button", "aria-label": searchLabel, "aria-controls": "site-search", "aria-expanded": "false" },
   });
   trigger.appendChild(icon("magnifier", "search-trigger-icon"));
   trigger.appendChild(el("span", { className: "search-trigger-label", text: "Search" }));
