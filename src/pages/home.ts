@@ -147,7 +147,7 @@ export function renderHome(): HTMLElement {
     text: "Delta schema lesson",
     attrs: { href: routeToPath({ name: "topic-detail", courseId: "delta-streaming-internals", topicId: "schema-enforcement-evolution" }) },
   }));
-  whatsNew.appendChild(document.createTextNode(" now clarifies missing columns, type compatibility, and session-wide schema evolution. Explore the "));
+  whatsNew.appendChild(document.createTextNode(" now explains how missing columns become null, alongside type compatibility and session-wide schema evolution. Explore the "));
   whatsNew.appendChild(el("a", { text: "one-page summary", attrs: { href: routeToPath({ name: "summary" }) } }));
   whatsNew.appendChild(document.createTextNode(" and "));
   whatsNew.appendChild(el("a", { text: "About page", attrs: { href: routeToPath({ name: "about" }) } }));

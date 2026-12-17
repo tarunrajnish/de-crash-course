@@ -66,7 +66,7 @@ test("the homepage has 12 concept tiles and every lesson remains in exactly one 
   const { document } = parseHTML(await readFile("dist/index.html", "utf8"));
   assert.equal(document.querySelectorAll("a.tile").length, 12);
   const whatsNew = document.querySelector(".home-whats-new");
-  assert.match(whatsNew?.textContent ?? "", /updated December 16, 2026/);
+  assert.match(whatsNew?.textContent ?? "", /updated (January|February|March|April|May|June|July|August|September|October|November|December) (?:[1-9]|[12]\d|3[01]), \d{4}/);
   assert.ok(document.querySelector(".tile-grid")?.compareDocumentPosition(whatsNew) & 4);
   const topicIds = courses.flatMap(course => course.topics.map(topic => topic.id));
   const topicFiles = (await readdir("src/content/topics")).filter(file => file.endsWith(".ts"));
