@@ -28,7 +28,7 @@ export const summaryCards: SummaryCard[] = [
       "Watermarks bound streaming state; a longer delay keeps more late data but costs more memory.",
       "Exactly-once needs an idempotent sink, not just Spark's internal guarantee.",
       "The Delta log is the table; concurrent MERGE conflicts follow from optimistic concurrency.",
-      "Schema enforcement rejects drift by default; opt in to evolution explicitly.",
+      "Delta checks write schemas; missing target columns can become null. Enable evolution deliberately.",
     ],
   },
   {

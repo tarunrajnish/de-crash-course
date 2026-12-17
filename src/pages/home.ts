@@ -141,8 +141,13 @@ export function renderHome(): HTMLElement {
   root.appendChild(grid);
 
   const whatsNew = el("p", { className: "home-whats-new" });
-  whatsNew.appendChild(el("strong", { text: "What's new (updated December 16, 2026): " }));
-  whatsNew.appendChild(document.createTextNode("the previous reading progress labels are back. Search results include descriptions and improved keyboard focus. Explore the "));
+  whatsNew.appendChild(el("strong", { text: "What's new (updated December 17, 2026): " }));
+  whatsNew.appendChild(document.createTextNode("the "));
+  whatsNew.appendChild(el("a", {
+    text: "Delta schema lesson",
+    attrs: { href: routeToPath({ name: "topic-detail", courseId: "delta-streaming-internals", topicId: "schema-enforcement-evolution" }) },
+  }));
+  whatsNew.appendChild(document.createTextNode(" now clarifies missing columns, type compatibility, and session-wide schema evolution. Explore the "));
   whatsNew.appendChild(el("a", { text: "one-page summary", attrs: { href: routeToPath({ name: "summary" }) } }));
   whatsNew.appendChild(document.createTextNode(" and "));
   whatsNew.appendChild(el("a", { text: "About page", attrs: { href: routeToPath({ name: "about" }) } }));
