@@ -332,9 +332,8 @@ test("concept completion updates the page immediately, persists on return, and r
     assert.equal(button.disabled, false);
     assert.equal(button.textContent, "Mark as completed");
     assert.equal(fill.getAttribute("width"), initialFill);
-    assert.equal(meter.getAttribute("aria-label"), `${course.title}: lessons opened or marked complete`);
-    assert.equal(page.querySelector(".topic-card-visited").textContent, "Tracked");
-    assert.match(page.querySelector(".progress-notice").textContent, /lessons opened or marked complete/);
+    assert.equal(meter.getAttribute("aria-label"), `${course.title}: topics read`);
+    assert.equal(page.querySelector(".topic-card-visited").textContent, "Read");
     assert.equal(button.closest("a"), null, "Completion must not be nested in a navigation link");
     assert.equal(page.querySelector(".progress-meter .progress-reset"), null);
     const resetButton = page.querySelector(".topic-card-reset");
@@ -357,12 +356,12 @@ test("concept completion updates the page immediately, persists on return, and r
     blocked = false;
     button.click();
     assert.equal(page.querySelector(".progress-save-error").hidden, true);
-    assert.equal(button.textContent, "All tracked");
-    assert.equal(button.getAttribute("aria-label"), `All ${course.title} lessons tracked`);
+    assert.equal(button.textContent, "Completed");
+    assert.equal(button.getAttribute("aria-label"), `${course.title} completed`);
     assert.equal(button.disabled, true);
     assert.equal(meter.getAttribute("value"), String(course.topics.length));
     assert.equal(fill.getAttribute("width"), "100%");
-    assert.equal(page.querySelector(".progress-meter-label").textContent, `${course.topics.length} / ${course.topics.length} tracked`);
+    assert.equal(page.querySelector(".progress-meter-label").textContent, `${course.topics.length} / ${course.topics.length} read`);
     assert.equal(estimate.textContent, readingTimeLabel(0, courseProgress(course).totalMinutes));
     assert.equal(page.querySelectorAll(".topic-card-visited").length, course.topics.length);
 
@@ -391,7 +390,7 @@ test("concept completion updates the page immediately, persists on return, and r
     assert.equal(button.textContent, "Mark as completed");
     assert.equal(meter.getAttribute("value"), String(course.topics.length - 1));
     assert.equal(fill.getAttribute("width"), `${((course.topics.length - 1) / course.topics.length) * 100}%`);
-    assert.equal(page.querySelector(".progress-meter-label").textContent, `${course.topics.length - 1} / ${course.topics.length} tracked`);
+    assert.equal(page.querySelector(".progress-meter-label").textContent, `${course.topics.length - 1} / ${course.topics.length} read`);
     assert.equal(page.querySelectorAll(".topic-card-visited").length, course.topics.length - 1);
     assert.equal(estimate.textContent, readingTimeLabel(estimatedReadingMinutes(course.topics[0]), courseProgress(course).totalMinutes));
     assert.equal(courseProgress(other).visited, 1);
@@ -438,8 +437,8 @@ test("home, concept tiles, and concept pages render consistent time and CSP-comp
       const home = renderHome();
       const overall = overallProgress(courses);
       const meter = home.querySelector(".progress-meter--overall");
-      assert.equal(meter.querySelector("progress").getAttribute("aria-label"), "Lessons opened or marked complete overall");
-      assert.equal(meter.querySelector(".progress-meter-label").textContent, `${overall.visited} / ${overall.total} lessons tracked`);
+      assert.equal(meter.querySelector("progress").getAttribute("aria-label"), "Topics read overall");
+      assert.equal(meter.querySelector(".progress-meter-label").textContent, `${overall.visited} / ${overall.total} topics read overall`);
       assert.equal(meter.querySelector(".reading-time-estimate").textContent, readingTimeLabel(overall.remainingMinutes, overall.totalMinutes));
       assert.equal(meter.querySelector("progress").getAttribute("value"), String(overall.visited));
       assert.equal(meter.querySelector("progress").getAttribute("max"), String(overall.total));

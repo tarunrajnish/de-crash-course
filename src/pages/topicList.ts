@@ -4,7 +4,6 @@ import { icon, TOPIC_ICONS } from "../lib/icons";
 import { routeToPath } from "../lib/router";
 import { breadcrumb } from "../lib/breadcrumb";
 import { courseProgress, isVisited, markCourseCompleted, resetTopicProgress } from "../lib/progress";
-import { addProgressNotice } from "../lib/progressNotice";
 import { readingTimeLabel, READING_TIME_DESCRIPTION } from "../lib/readingTime";
 
 function iconIndexFor(key: string): number {
@@ -15,11 +14,11 @@ function iconIndexFor(key: string): number {
   return Math.abs(hash) % TOPIC_ICONS.length;
 }
 
-function trackedBadge(): HTMLSpanElement {
+function readBadge(): HTMLSpanElement {
   return el("span", {
     className: "topic-card-visited",
-    text: "Tracked",
-    attrs: { title: "Opened or marked complete" },
+    text: "Read",
+    attrs: { title: "Marked as read" },
   });
 }
 
@@ -48,7 +47,7 @@ export function renderTopicList(courseId: string): HTMLElement {
   const progressTrack = el("div", { className: "progress-meter-track course-progress-track" });
   const progressBar = el("progress", {
     className: "course-progress-accessible",
-    attrs: { value: String(visited), max: String(total || 1), "aria-label": `${course.title}: lessons opened or marked complete` },
+    attrs: { value: String(visited), max: String(total || 1), "aria-label": `${course.title}: topics read` },
   });
   const progressVisual = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   progressVisual.setAttribute("class", "course-progress-visual");
@@ -62,7 +61,7 @@ export function renderTopicList(courseId: string): HTMLElement {
   progressWrap.appendChild(progressTrack);
   const progressLabel = el("span", {
     className: "progress-meter-label",
-    text: `${visited} / ${total} tracked`,
+    text: `${visited} / ${total} read`,
     attrs: { role: "status" },
   });
   progressWrap.appendChild(progressLabel);
@@ -74,10 +73,10 @@ export function renderTopicList(courseId: string): HTMLElement {
   progressWrap.appendChild(readingEstimate);
   const completeButton = el("button", {
     className: "progress-complete",
-    text: visited === total ? "All tracked" : "Mark as completed",
+    text: visited === total ? "Completed" : "Mark as completed",
     attrs: {
       type: "button",
-      "aria-label": visited === total ? `All ${course.title} lessons tracked` : `Mark ${course.title} as completed`,
+      "aria-label": visited === total ? `${course.title} completed` : `Mark ${course.title} as completed`,
     },
   });
   completeButton.disabled = visited === total;
@@ -90,7 +89,6 @@ export function renderTopicList(courseId: string): HTMLElement {
   });
   saveError.hidden = true;
   progressWrap.appendChild(saveError);
-  addProgressNotice(progressWrap);
   root.appendChild(progressWrap);
 
   const list = el("div", { className: "topic-list" });
@@ -108,7 +106,7 @@ export function renderTopicList(courseId: string): HTMLElement {
     titleRow.appendChild(icon(TOPIC_ICONS[iconIndexFor(course.id + topic.id)], "topic-card-icon"));
     titleRow.appendChild(document.createTextNode(topic.title));
     if (isVisited(course.id, topic.id)) {
-      titleRow.appendChild(trackedBadge());
+      titleRow.appendChild(readBadge());
     }
     body.appendChild(titleRow);
     body.appendChild(el("p", { className: "topic-card-description", text: topic.shortDescription }));
@@ -141,18 +139,18 @@ export function renderTopicList(courseId: string): HTMLElement {
     saveError.hidden = true;
     progressBar.setAttribute("value", String(current.visited));
     progressFill.setAttribute("width", `${(current.visited / (total || 1)) * 100}%`);
-    progressLabel.textContent = `${current.visited} / ${total} tracked`;
+    progressLabel.textContent = `${current.visited} / ${total} read`;
     readingEstimate.textContent = readingTimeLabel(current.remainingMinutes, current.totalMinutes);
-    const allTracked = current.visited === total;
-    completeButton.textContent = allTracked ? "All tracked" : "Mark as completed";
-    completeButton.setAttribute("aria-label", allTracked ? `All ${course.title} lessons tracked` : `Mark ${course.title} as completed`);
-    completeButton.disabled = allTracked;
+    const completed = current.visited === total;
+    completeButton.textContent = completed ? "Completed" : "Mark as completed";
+    completeButton.setAttribute("aria-label", completed ? `${course.title} completed` : `Mark ${course.title} as completed`);
+    completeButton.disabled = completed;
     for (const { topicId, titleRow, resetButton } of topicControls) {
-      const tracked = isVisited(course.id, topicId);
-      resetButton.hidden = !tracked;
+      const read = isVisited(course.id, topicId);
+      resetButton.hidden = !read;
       const badge = titleRow.querySelector(".topic-card-visited");
-      if (tracked && !badge) titleRow.appendChild(trackedBadge());
-      else if (!tracked) badge?.remove();
+      if (read && !badge) titleRow.appendChild(readBadge());
+      else if (!read) badge?.remove();
     };
   }
 

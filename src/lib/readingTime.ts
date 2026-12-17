@@ -1,7 +1,7 @@
 import type { ComparisonTable, Topic } from "../content/types";
 
 export const READING_TIME_DESCRIPTION =
-  "Estimated at 200 words/minute, rounded up per topic. Includes written lessons and self-tests; excludes videos and practice time. Opened or manually completed lessons count toward progress.";
+  "Estimated at 200 words/minute, rounded up per topic. Includes written lessons and self-tests; excludes videos and practice time. Opened topics count as read.";
 
 function tableText(table?: ComparisonTable): string[] {
   return table ? [table.caption ?? "", ...table.headers, ...table.rows.flat()] : [];

@@ -21,14 +21,13 @@ Global progress, concept tiles, and concept pages show estimated remaining
 and total reading time. Estimates use 200 words per minute, rounded up per
 topic, including written lesson content, tables, worked examples, and
 self-tests/answers. Video duration and practice time are excluded.
-Remaining time drops when topics are opened. Each concept page also has a
-**Mark as completed** button that tracks all of its topics in one action,
-updates the count and remaining time, and preserves progress in other concepts.
-Progress counts topics opened or manually marked complete; it does not verify
-they were read. The button becomes **All tracked** once all topics are tracked.
-This control requires JavaScript; storage failures show an error without
-claiming completion.
-Each tracked topic card has a **Reset progress** button with confirmation. It
+Remaining time drops when topics are opened, matching the existing read
+markers. Each concept page also has a **Mark as completed** button that marks
+all of its topics as read in one action, updates the count and remaining time,
+and preserves progress in other concepts. The button becomes **Completed**
+once every topic is marked as read. This control requires JavaScript; storage
+failures show an error without claiming completion.
+Each read topic card has a **Reset progress** button with confirmation. It
 resets only that topic, updates the count and remaining time immediately,
 and preserves all other topics. The homepage retains its global reset.
 Remaining time returns to the total when progress is reset. Estimates and
@@ -69,7 +68,7 @@ exactly once in development and production. No logo requests go to an
 external provider.
 
 The every-page-load preview is disabled (`DONATION_TEST_MODE = false`).
-Reminders use overall tracked topics, at 25%, 50%, 75%, and 100%.
+Reminders use overall topics marked as read, at 25%, 50%, 75%, and 100%.
 Opening a lesson or marking a concept completed can trigger a reminder.
 If several milestones are crossed together, only the highest new milestone
 is shown and lower reached milestones are treated as covered. At most one
