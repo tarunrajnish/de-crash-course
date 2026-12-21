@@ -7,6 +7,12 @@ export const whatIsSpark: Topic = {
   shortDescription: "A distributed engine for processing data too large for one machine, and the problem it replaced.",
   sections: [
     {
+      heading: "What is Apache Spark?",
+      paragraphs: [
+        "Apache Spark is a distributed data processing engine that runs computations across a cluster of machines. It coordinates work through a driver and runs tasks on executors.",
+      ],
+    },
+    {
       heading: "The problem before Spark",
       paragraphs: [
         "A single machine has a ceiling on CPU, memory, and disk I/O. Once a dataset outgrows that ceiling, processing it on one machine either fails outright or takes too long to be useful.",
